@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For Noor Api</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background: #fff0f5;
+            overflow: hidden;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            overscroll-behavior-y: contain;
+        }
+
+        /* Message Banner */
+        #message-banner {
+            position: fixed;
+            top: -100%;
+            left: 0;
+            width: 100%;
+            height: 45vh;
+            background: linear-gradient(to bottom, #6a1b9a, #4b0082);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            transition: top 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 50;
+            border-bottom: 6px solid #ffd700;
+        }
+
+        #message-banner h1 {
+            font-size: 2rem;
+            margin: 0;
+            padding: 0 15px;
+            letter-spacing: 1px;
+        }
+
+        /* Rope Styling */
+        #rope-wrapper {
+            position: absolute;
+            top: 0;
+            right: 12%;
+            width: 70px;
+            height: 100%;
+            cursor: grab;
+            z-index: 100;
+            touch-action: none;
+        }
+
+        #rope-line {
+            width: 4px;
+            height: 180px;
+            background: #5d4037;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        #rope-handle {
+            width: 40px;
+            height: 40px;
+            background: #ff4757;
+            border-radius: 50%;
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 3px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        /* Falling Decorations */
+        .heart {
+            position: fixed;
+            top: -50px;
+            pointer-events: none;
+            z-index: 40;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        .revealed #message-banner { top: 0; }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="kalameign.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="message-banner">
+        <h1>This is for you Noor api 👀</h1>
+        <div style="font-size: 2.5rem; margin-top: 15px;">❤️✨🌸</div>
+    </div>
+
+    <div id="rope-wrapper">
+        <div id="rope-line">
+            <div id="rope-handle">
+                <p style="position:absolute; bottom:-45px; width:120px; left:-40px; font-weight:bold; font-size:11px; color:#5d4037; text-align:center;">PULL DOWN</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const wrapper = document.getElementById('rope-wrapper');
+        const rope = document.getElementById('rope-line');
+        const music = document.getElementById('bgMusic');
+        let isDragging = false;
+        let startY = 0;
+        let baseHeight = 180;
+
+        const start = (e) => {
+            isDragging = true;
+            startY = e.type.includes('touch') ? e.touches[0].clientY : e.clientY;
+            wrapper.style.cursor = 'grabbing';
+        };
+
+        const move = (e) => {
+            if (!isDragging) return;
+            const currentY = e.type.includes('touch') ? e.touches[0].clientY : e.clientY;
+            const diff = currentY - startY;
+
+            if (diff > 0 && diff < 400) {
+                rope.style.height = (baseHeight + diff) + 'px';
+                if (diff > 130 && !document.body.classList.contains('revealed')) {
+                    reveal();
+                }
+            }
+        };
+
+        const end = () => {
+            isDragging = false;
+            wrapper.style.cursor = 'grab';
+            if (!document.body.classList.contains('revealed')) {
+                rope.style.height = baseHeight + 'px';
+            }
+        };
+
+        function reveal() {
+            document.body.classList.add('revealed');
+            music.play().catch(e => console.log("Music play blocked by browser settings"));
+            setInterval(createDecor, 300);
+        }
+
+        function createDecor() {
+            const decor = document.createElement('div');
+            decor.classList.add('heart');
+            const items = ['❤️', '✨', '🌸', '💖', '⭐', '🎈'];
+            decor.innerHTML = items[Math.floor(Math.random() * items.length)];
+            decor.style.left = Math.random() * 100 + 'vw';
+            decor.style.fontSize = (Math.random() * 20 + 20) + 'px';
+            decor.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            document.body.appendChild(decor);
+            setTimeout(() => decor.remove(), 5000);
+        }
+
+        wrapper.addEventListener('mousedown', start);
+        window.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', end);
+        wrapper.addEventListener('touchstart', start, {passive: false});
+        window.addEventListener('touchmove', move, {passive: false});
+        window.addEventListener('touchend', end);
+    </script>
+</body>
+</html>
